@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chess Strike</title>
+<meta name="claude:search" content="Chess Strike, an online chess game with an animated opening screen, to play against a computer opponent at three levels, or live with a friend who joins using a four-letter code. Teal board, live moves, legal-move hints, resign and rematch.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8eeec;--ink:#14302e;--lt:#cfdcd6;--dk:#4f7f78;--hi:#f2c14e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f2322;--ink:#e3efeb;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f2322;--ink:#e3efeb;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1{margin:0 0 8px;font-size:2rem}
+button,input,select{font:inherit;padding:8px 14px;border:2px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink)}
+button{cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+input{width:7em;text-transform:uppercase}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;container-type:inline-size;border:3px solid var(--ink)}
+#board button{border:0;border-radius:0;padding:0;font-size:10.5cqw;line-height:1;background:var(--lt);min-width:0;min-height:0;overflow:hidden}
+#board .d{background:var(--dk)}
+#board .last{box-shadow:inset 0 0 0 100px #f2c14e66}
+#board .sel{background:var(--hi)}
+#board .to{background-image:radial-gradient(circle,#14302e88 18%,transparent 20%)}
+.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.b{color:#111}
+#moves{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+main{max-width:clamp(320px,calc(100vh - 230px),720px)!important}
+button,select{touch-action:manipulation;min-height:44px}#board button{min-height:0}
+
+body{background:radial-gradient(circle at 50% 0,#2b6a63,#0f2322 60%) fixed #0f2322!important;--ink:#e3efeb;color:var(--ink);min-height:100vh}
+h1{text-align:center;font-size:clamp(2.2rem,11vw,3.6rem);color:#f2c14e;text-shadow:0 4px 0 #0007}
+select option{color:#111}#status{text-align:center}
+.hero{position:relative;height:130px;display:flex;justify-content:center;align-items:flex-end;gap:18px;overflow:hidden;font-size:64px;margin-bottom:14px}
+.hero i{position:absolute;inset:55% -40% -40%;background:repeating-conic-gradient(#cfdcd6 0 25%,#4f7f78 0 50%) 0 0/64px 64px;transform:perspective(160px) rotateX(48deg)}
+.hero span{position:relative;text-shadow:0 8px 10px #000a;animation:bob 3s ease-in-out infinite}
+.hero span:nth-of-type(2){font-size:96px;color:#f2c14e;animation-delay:.4s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.tile{display:flex;align-items:center;gap:18px;width:100%;margin:14px 0 0;padding:18px 22px;text-align:left;border:0;border-radius:20px 4px;font-size:1.5rem;font-weight:700;box-shadow:0 6px 0 #0008}
+.tile b{font-size:3.2rem;line-height:1}.tile small{display:block;font-size:.95rem;font-weight:400}
+.tile:active{transform:translateY(4px);box-shadow:0 2px 0 #0008}
+.t1{background:#cfdcd6;color:#14302e}.t2{background:#f2c14e;color:#14302e}
+.panel{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:16px 0 4px}
+#joinbox{width:100%;justify-content:center}
+.main{background:#f2c14e;border-color:#f2c14e;color:#14302e;font-weight:700}
+@media(prefers-reduced-motion:reduce){.hero span{animation:none}}
+#splash{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#0f2322;color:#e3efeb;cursor:pointer;transition:opacity .4s}
+#splash.out{opacity:0;pointer-events:none}
+#splash>div{position:relative}
+.kn{font-size:min(36vw,30vh);line-height:1.1;color:#f2c14e;animation:strike .9s cubic-bezier(.2,1.4,.4,1) both}
+.hit::before,.hit::after{content:"";position:absolute;inset:50% auto auto 50%;width:40px;height:40px;margin:-20px;border:3px solid #f2c14e;border-radius:50%;opacity:0;animation:ring 1s .75s ease-out}
+.hit::after{animation-delay:1s}
+.nm{font-weight:700;font-size:clamp(2rem,10vw,4.5rem);animation:rise .6s .7s both}
+.sky i.m{color:#f2c14e}.eq{font-style:italic;font-size:1.15rem;color:#cfdcd6;animation:rise .6s 1.1s both}
+.go{margin-top:24px;animation:rise .6s 1.4s both}
+#splash .sky{position:absolute;inset:0}
+.sky i{position:absolute;top:-12%;white-space:nowrap;font-style:normal;color:#4f7f78;opacity:.5;animation:float linear infinite}
+@keyframes strike{from{transform:translate(-70vw,-40vh) rotate(-200deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+@keyframes ring{from{opacity:1}to{opacity:0;transform:scale(12)}}
+@keyframes float{to{transform:translateY(125vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}.sky{display:none}}
+</style></head><body><div id="splash" role="button" tabindex="0" aria-label="Chess Strike. Tap to start"><div class="sky" aria-hidden="true"></div><div class="hit"><div class="kn">♞︎</div></div><div class="nm">Chess Strike</div><div class="eq">∫ (every move) dx = checkmate</div><div class="go">Tap to start</div></div>
+<main>
+<h1>Chess Strike</h1>
+<div id="lobby">
+<div class="hero" aria-hidden="true"><i></i><span>♚︎</span><span>♞︎</span><span>♛︎</span></div>
+<button class="tile t1" data-p="botp" aria-expanded="false"><b>♞︎</b><span>Play with bot<small>Practise at three levels</small></span></button>
+<div id="botp" class="panel" hidden><label>Level <select id="level"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select></label><label>Your colour <select id="side"><option value="w">White</option><option value="b">Black</option></select></label><button id="botgo" class="main">Start match</button></div>
+<button class="tile t2" data-p="netp" aria-expanded="false"><b>♜︎</b><span>Play online<small>Challenge a friend live</small></span></button>
+<div id="netp" class="panel" hidden><button id="new" class="main">Create game</button><button id="joinopen">Join game</button>
+<div id="joinbox" class="row" hidden><input id="code" maxlength="4" aria-label="Game code" placeholder="Code"><button id="join" class="main">Join</button></div></div>
+</div>
+<p id="status" role="status">Connecting…</p>
+<div id="game" hidden>
+<div id="board"></div>
+<div class="row"><label>Promote to <select id="promo"><option value="q">Queen</option><option value="r">Rook</option><option value="b">Bishop</option><option value="n">Knight</option></select></label>
+<button id="resign">Resign</button><button id="again" hidden>Rematch</button><button id="leave">Leave</button></div>
+<p id="moves"></p>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), GLYPH={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+let db=null, local=false, code='', g=null, chess=new Chess(), sel=null, off=null, busy=false, me, bot=false, timer=0;
+try{me=localStorage.getItem('chessId')}catch(e){}
+if(!me){me=Math.random().toString(36).slice(2);try{localStorage.setItem('chessId',me)}catch(e){}}
+function peerDB(){
+  let peer=null,data=null,conns=[],cb=null,fail=null;
+  const reset=()=>{if(peer)peer.destroy();peer=null;data=null;conns=[];cb=null};
+  const emit=()=>cb&&data&&cb({exists:true,data:()=>data,metadata:{fromCache:false}});
+  function wire(c){
+    c.on('open',()=>{conns.push(c);if(data&&c.metadata==='guest')c.send(data)});
+    c.on('data',d=>{data=d;conns.forEach(o=>o!==c&&o.send(d));emit()});
+    c.on('close',()=>{conns=conns.filter(o=>o!==c);if(cb)say('Your friend disconnected.')});
+  }
+  return {doc:path=>{const id='webchess-'+path.split('/')[1];return{
+    set:v=>{
+      if(peer){data=v;conns.forEach(c=>c.send(v));return Promise.resolve()}
+      return new Promise((ok,no)=>{reset();data=v;peer=new Peer(id);peer.on('open',()=>ok());peer.on('connection',wire);peer.on('error',e=>{no(e);if(fail)fail(e)})});
+    },
+    onSnapshot:(next,err)=>{
+      cb=next;fail=err;
+      if(peer)emit();
+      else{peer=new Peer();peer.on('open',()=>wire(peer.connect(id,{metadata:'guest',reliable:true})));peer.on('error',err)}
+      return reset;
+    }
+  }}};
+}
+const say=t=>$('status').textContent=t;
+const color=()=>bot?g.h:local?chess.turn():g.w===me?'w':g.b===me?'b':null;
+const over=()=>g.resign||chess.game_over();
+
+function show(){
+  chess=new Chess(); if(g.pgn) chess.load_pgn(g.pgn);
+  $('lobby').hidden=true; $('game').hidden=false;
+  const c=color(), flip=(bot||!local)&&c==='b', hist=chess.history({verbose:true}), last=hist[hist.length-1];
+  const targets=sel?chess.moves({square:sel,verbose:true}).map(m=>m.to):[];
+  const focused=document.activeElement.dataset.s;
+  $('board').textContent='';
+  for(let i=0;i<64;i++){
+    const n=flip?63-i:i, f=n%8, r=8-(n>>3), s='abcdefgh'[f]+r, p=chess.get(s), el=document.createElement('button');
+    el.dataset.s=s;
+    el.className=[(f+r)%2?'d':'',p?p.color:'',last&&(last.from===s||last.to===s)?'last':'',sel===s?'sel':'',targets.includes(s)?'to':''].join(' ');
+    el.textContent=p?GLYPH[p.type]+'\uFE0E':'';
+    el.setAttribute('aria-label',s+(p?' '+(p.color==='w'?'white ':'black ')+p.type:''));
+    el.onclick=()=>tap(s);
+    $('board').append(el);
+    if(focused===s) el.focus();
+  }
+  const side=chess.turn()==='w'?'White':'Black';
+  let t;
+  if(g.resign) t=(g.resign==='w'?'White':'Black')+' resigned.';
+  else if(chess.in_checkmate()) t='Checkmate. '+(side==='White'?'Black':'White')+' wins.';
+  else if(chess.game_over()) t='Draw.';
+  else if(!local&&!g.b) t='Waiting for your friend. Send them the code '+code+'.';
+  else t=side+' to move'+(chess.in_check()?' (check)':'')+'.';
+  if(bot) t+=' You are '+(c==='w'?'White':'Black')+'.';
+  else if(!local) t+=c?' You are '+(c==='w'?'White':'Black')+'. Code: '+code:' You are watching.';
+  say(t);
+  $('moves').textContent=chess.pgn();
+  $('resign').hidden=!c||!!over()||(!local&&!g.b);
+  $('again').hidden=!c||!over();
+}
+async function push(next){
+  const old=g; g=next; sel=null; clearTimeout(timer); show();
+  if(bot){if(!over()&&chess.turn()!==g.h) timer=setTimeout(think,300);return}
+  if(local) return;
+  busy=true;
+  try{await db.doc('games/'+code).set(next)}
+  catch(e){g=old;show();say('Could not send that move. Check your connection and try again.')}
+  busy=false;
+}
+const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
+function score(c){
+  let t=0;
+  c.board().forEach((row,r)=>row.forEach((p,f)=>{if(p){const v=VAL[p.type]+(p.type==='k'?0:14-2*(Math.abs(3.5-r)+Math.abs(3.5-f)));t+=p.color===c.turn()?v:-v}}));
+  return t;
+}
+function search(c,d,a,b){
+  if(!d) return score(c);
+  const ms=c.moves();
+  if(!ms.length) return c.in_check()?-1e5-d:0;
+  ms.sort((x,y)=>y.includes('x')-x.includes('x'));
+  for(const m of ms){c.move(m);const v=-search(c,d-1,-b,-a);c.undo();if(v>=b) return v;if(v>a) a=v}
+  return a;
+}
+function think(){
+  const c=new Chess(chess.fen()), d=+$('level').value;
+  let best, top=-Infinity;
+  for(const m of c.moves()){
+    c.move(m);
+    const v=-search(c,d-1,-Infinity,Infinity)+Math.random()*(d===1?120:8);
+    c.undo();
+    if(v>top){top=v;best=m}
+  }
+  chess.move(best); push({...g,pgn:chess.pgn()});
+}
+function tap(s){
+  const c=color();
+  if(busy||over()||!c||chess.turn()!==c||(!local&&!g.b)) return;
+  if(sel&&chess.move({from:sel,to:s,promotion:$('promo').value})) return push({...g,pgn:chess.pgn()});
+  const p=chess.get(s); sel=p&&p.color===c?s:null; show();
+}
+function open(c,fresh){
+  bot=false; clearTimeout(timer); code=c; sel=null; g=null; if(off) off();
+  say('Opening game…');
+  let joining=false;
+  off=db.doc('games/'+code).onSnapshot(async snap=>{
+    if(!snap.exists){if(!fresh&&!snap.metadata.fromCache) say('No game has the code '+code+'. Check it and try again.');return}
+    g={...snap.data()};
+    show();
+    if(!g.b&&g.w!==me&&!joining){joining=true;await push({...g,b:me})}
+  },()=>say('Could not connect. Check the code and that your friend still has the game open.'));
+}
+function startBot(h){if(off)off();off=null;bot=true;g=null;push({w:me,b:'bot',h,pgn:'',resign:''})}
+$('botgo').onclick=()=>startBot($('side').value);
+$('new').onclick=async()=>{
+  bot=false;
+  if(local){g={w:me,b:null,pgn:'',resign:''};return show()}
+  const c=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.random()*23|0]).join('');
+  try{await db.doc('games/'+c).set({w:me,b:null,pgn:'',resign:''});open(c,true)}
+  catch(e){say('Could not create a game. Check your internet connection and try again.')}
+};
+$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();/^[A-Z]{4}$/.test(c)?open(c):say('Enter the four-letter code.')};
+let armed=0;
+$('resign').onclick=()=>{
+  if(Date.now()-armed>3000){armed=Date.now();$('resign').textContent='Tap again to resign';setTimeout(()=>$('resign').textContent='Resign',3000);return}
+  $('resign').textContent='Resign'; push({...g,resign:color()});
+};
+$('again').onclick=()=>bot?startBot(g.h==='w'?'b':'w'):push({w:local?me:g.b,b:local?null:g.w,pgn:'',resign:''});
+$('leave').onclick=()=>{if(off)off();off=null;g=null;sel=null;bot=false;clearTimeout(timer);$('game').hidden=true;$('lobby').hidden=false;say(local?'':'Ready.')};
+$('new').disabled=$('join').disabled=true;
+(async()=>{
+  db=window.Peer?peerDB():null;
+  $('new').disabled=false;
+  if(db){$('join').disabled=false;say('Ready.')}
+  else{local=true;$('joinopen').hidden=true;say('Online play is unavailable here (check your internet connection and reload). You can still play two-player on this device.')}
+})();
+const PIECES='♚♛♜♝♞♟', MATH=['∫','∑','π','dy/dx','∂','√x','∞','Δ','lim','f′(x)','e^x','θ'];
+for(let i=0;i<28;i++){const e=document.createElement('i'),m=i%2,k=i>>1;e.textContent=m?MATH[k%12]:PIECES[k%6]+'\uFE0E';if(m)e.className='m';e.style.cssText=`left:${i*37%94}%;font-size:${m?18+i%5*4:26+i%4*8}px;animation-duration:${5+i*5%6}s;animation-delay:-${i*7%11}s`;document.querySelector('.sky').append(e)}
+const sp=$('splash');
+sp.onclick=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),400)};
+sp.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sp.click()}};
+sp.focus();
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const open=$(t.dataset.p).hidden;document.querySelectorAll('.tile').forEach(o=>{const on=o===t&&open;o.setAttribute('aria-expanded',on);$(o.dataset.p).hidden=!on});$('joinbox').hidden=true});
+$('joinopen').onclick=()=>{$('joinbox').hidden=false;$('code').focus()};
+$('code').onkeydown=e=>{if(e.key==='Enter')$('join').click()};
+</script></body></html>
